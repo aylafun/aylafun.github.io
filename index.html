@@ -617,19 +617,7 @@ async function signal(m){try{
  if(m.t==='of'&&!isHost()){if(m.q===sigQ){if(sig&&sig.a)send('an',sig);return}hang();const q=sigQ=m.q,p=peer();p.ondatachannel=e=>wire(e.channel);await p.setRemoteDescription({type:'offer',sdp:await unseal(m.o)});await p.setLocalDescription(await p.createAnswer());await gathered(p);if(p!==pc)return;sig={a:await seal(p.localDescription.sdp),q};send('an',sig)}
  else if(m.t==='an'&&isHost()&&m.q===sigQ&&pc&&pc.signalingState==='have-local-offer')await pc.setRemoteDescription({type:'answer',sdp:await unseal(m.a)})}catch(e){}}
 
-/* third way in, on the ordinary web port, for networks that block the relays' ports: four fixed seats on the free PeerJS cloud */
-const SEAT='wss://0.peerjs.com/peerjs?key=peerjs&version=1.5.4';
-function seat(){const o={up:false,dead:false},ids=[1,2,3,4].map(n=>'aylafun268-dentist-'+n),tok=Math.random().toString(36).slice(2);let i=0,id='',near='';
- const dial=()=>{if(o.dead)return;let ws,beat,taken=false;id=ids[i];try{ws=o.ws=new WebSocket(SEAT+'&id='+id+'&token='+tok)}catch(e){return}
-  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-   if(m.type==='OPEN'){o.up=true;beat=setInterval(()=>ws.readyState===1&&ws.send('{"type":"HEARTBEAT"}'),5000);lobby();hello()}
-   else if(m.type==='ID-TAKEN'){taken=true;i=(i+1)%4;ws.close()}
-   else if(m.type==='OFFER'&&m.payload&&m.payload.j){let q;try{q=JSON.parse(m.payload.j)}catch(x){return}if(!mate||q.f===mate)near=m.src;recv(q)}};
-  ws.onclose=()=>{clearInterval(beat);o.up=false;if(!o.dead){lobby();setTimeout(dial,taken?250:4000)}}};
- o.say=(t,j)=>{if(!o.up||o.ws.readyState!==1)return;(mate&&near?[near]:t==='hi'?ids:[]).forEach(d=>d!==id&&o.ws.send(JSON.stringify({type:'OFFER',dst:d,payload:{j}})))};
- o.stop=()=>{o.dead=true;if(o.ws)o.ws.close()};dial();return o}
-
-function send(t,x){const j=JSON.stringify({f:me,n:++seq,t,...x});if(direct()){try{dc.send(j);if(t!=='hi'&&t!=='bye')return}catch(e){}}const b=pkt(0x30,[...str(TOPIC),...te.encode(j)]);socks.forEach(s=>s.say?s.say(t,j):s.send(b))}
+function send(t,x){const j=JSON.stringify({f:me,n:++seq,t,...x});if(direct()){try{dc.send(j);if(t!=='hi'&&t!=='bye')return}catch(e){}}const b=pkt(0x30,[...str(TOPIC),...te.encode(j)]);socks.forEach(s=>s.send(b))}
 const hello=()=>send('hi',{p:mate||'',r:ready?1:0,k:pub});
 const isHost=()=>mate&&me<mate;
 
@@ -753,7 +741,7 @@ $('#dInvite').onclick=async()=>{const url=location.href.split('#')[0]+'#duo',tex
 addEventListener('pagehide',()=>{if(on&&mate)send('bye')});
 addEventListener('pageshow',e=>{if(e.persisted&&on){api.stop();api.start()}});
 const api={start(){if(on)return;on=true;me=Math.random().toString(36).slice(2,12);mate=null;mateSeen=0;mateReady=ready=false;full=0;seen=new Set();seq=stSeq=0;G=S=null;shouts=[];pops=[];shownPh='';
-  $('#dGame').hidden=true;$('#dLobby').hidden=false;socks=NET.map(link);socks.push(seat());pub='';if(window.crypto&&crypto.subtle)crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']).then(async q=>{kp=q;pub=b64(await crypto.subtle.exportKey('raw',q.publicKey));if(on)hello()}).catch(()=>{});lobby();
+  $('#dGame').hidden=true;$('#dLobby').hidden=false;socks=NET.map(link);pub='';if(window.crypto&&crypto.subtle)crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']).then(async q=>{kp=q;pub=b64(await crypto.subtle.exportKey('raw',q.publicKey));if(on)hello()}).catch(()=>{});lobby();
   timers=[setInterval(()=>{hello();lobby()},1200),setInterval(()=>{tick();if(mate&&S&&S.ph==='play'){send('c',{x:Math.round(mine.x),y:Math.round(mine.y),i:mine.i,h:S.bs.filter(b=>b.gone).map(b=>b.i)})}},90),setInterval(()=>{if(mate)call()},2500)];raf=requestAnimationFrame(draw)},
  stop(){if(!on)return;if(mate)send('bye');on=false;{const p=pc;pc=dc=null;sig=null;sigQ='';sigN=0;if(p)setTimeout(()=>p.close(),300)}timers.forEach(clearInterval);cancelAnimationFrame(raf);const s=socks;setTimeout(()=>s.forEach(x=>x.stop()),200);socks=[];mate=null;G=S=null}};
 return api})();
