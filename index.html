@@ -56,6 +56,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{ou
   </div>
 </div>
 
+<div id="mG" hidden><div class="hall" id="mHall"></div></div>
+
 <div id="app" hidden>
 
 <style>
@@ -337,6 +339,106 @@ footer{text-align:center;padding:0 16px 40px;color:var(--soft);font-weight:800;f
   </div>
 </div></section>
 
+<!-- MUSEUM (two players, live auction) -->
+<style>
+.pickme{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.pickme button{border:3px solid var(--line);border-radius:22px;background:var(--bg);padding:16px 8px;font-weight:900;min-height:112px}
+.pickme b{display:block;font:400 28px/1.1 Shrikhand,serif;color:var(--berry)}
+.pickme [aria-pressed=true]{border-color:var(--hot);background:var(--hot);color:#fff}.pickme [aria-pressed=true] b{color:#fff}
+.pickme button:disabled{opacity:.6}
+.rules{margin:20px auto 0;padding:0;list-style:none;text-align:start;max-width:46ch;font-weight:700;font-size:15px;display:grid;gap:8px}
+.rules li{border-inline-start:4px solid var(--gold);padding-inline-start:12px}
+.cred{max-width:620px;margin:18px auto 0;font-size:13px;color:var(--soft)}.cred summary{font-weight:800;min-height:32px;cursor:var(--ptr)}.cred a{color:var(--berry)}
+.obj img.ph{width:auto;height:auto;max-width:150%;max-height:100%;border:7px solid #ffd24d;border-radius:6px;background:#fff;object-fit:contain}
+.rm img.ph{width:38px;height:calc(100% - 4px);max-height:38px;object-fit:cover;border:2px solid #ffd24d;border-radius:5px;background:#fff}
+body.inmus{overflow:hidden}
+#mG{position:fixed;inset:0;z-index:40;background:#22071a;color:#ffeaf4;display:flex;justify-content:center;touch-action:manipulation}
+#mG[hidden]{display:none}
+.hall{position:relative;width:min(560px,100%);height:100%;display:flex;flex-direction:column;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));overflow:hidden}
+.mtop{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.mtop button{justify-self:start;border:2px solid #7c2f5f;background:#3a0f2c;color:#ffc2dd;border-radius:999px;min-height:40px;padding:4px 14px;font-weight:900;font-size:14px}
+.mtop b{font:400 22px Shrikhand,serif;color:#ffd24d}
+.mtop span{justify-self:end;font-weight:900;font-size:14px;color:#ff9ccc;text-align:end}
+.mst{position:relative;flex:0 1 27%;min-height:150px;border-radius:22px;background:#4a1238;overflow:hidden;display:grid;place-items:center}
+.mst::before{content:"";position:absolute;left:50%;top:0;width:78%;height:100%;transform:translateX(-50%);background:linear-gradient(#ffd9ec4d,#ffd9ec12);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+.ped{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:62%;max-width:300px;height:40px;background:#ff3d9a;border-radius:14px 14px 0 0;display:grid;place-items:center;font-weight:900;font-size:clamp(14px,3.9vw,18px);line-height:1.1;text-align:center;color:#fff;padding:0 8px}
+.obj{position:absolute;left:50%;bottom:44px;height:calc(100% - 78px);aspect-ratio:1;transform:translateX(-50%);display:grid;place-items:center}
+.obj img,.obj svg{width:100%;height:100%;object-fit:contain;animation:drop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes drop{from{transform:translateY(-40px) scale(.7);opacity:0}}
+.obj .was{position:absolute;inset:0;animation:boxout 1.5s forwards}
+.obj .now{animation:boxin .5s 1.45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes boxout{0%,60%{transform:none}15%,45%{transform:rotate(-7deg)}30%,58%{transform:rotate(7deg)}85%{transform:scale(1.25);opacity:1}100%{transform:scale(1.6);opacity:0;visibility:hidden}}
+@keyframes boxin{from{transform:scale(.2);opacity:0}}
+.late{animation:boxin .4s 1.6s both}
+.tag{position:absolute;right:10px;top:12px;z-index:2;border-radius:10px;padding:5px 11px;font:400 18px Shrikhand,serif;transform:rotate(5deg)}
+.tag.q{background:#ffd24d;color:#5a0a39}.tag.good{background:#ffd24d;color:#5a0a39}.tag.bad{background:#8fd14f;color:#22071a}
+.shb{position:absolute;z-index:3;bottom:50px;border-radius:16px;padding:7px 13px;font-weight:900;font-size:15px;animation:drop .3s}
+.shb.a{left:10px;background:#ff3d9a;color:#fff}.shb.f{right:10px;background:#ffd24d;color:#22071a}
+.mbid{flex:none;display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:42px}
+.mbid img{width:40px;height:40px;transform:scaleX(-1)}
+.mbid p{margin:0;justify-self:start;background:#fff;color:#5a0a39;border-radius:14px;padding:6px 12px;font-weight:900;font-size:14px;line-height:1.25}
+.mbid b{font:400 34px/1 Shrikhand,serif;color:#ffd24d;font-variant-numeric:tabular-nums}
+.mus{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mu{--k:#ff3d9a;--w:#5a1743;min-height:0;display:flex;flex-direction:column;transition:opacity .2s}
+.mu.f{--k:#ffd24d;--w:#3d2140}
+.gab{height:18px;background:var(--k);clip-path:polygon(50% 0,100% 100%,0 100%);flex:none;opacity:.55}
+.mu.on .gab{opacity:1}
+.mu header{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--k);color:#22071a;padding:4px 10px;font-weight:900;flex:none}
+.mu.a header{color:#fff}
+.mu header b{font:400 19px/1.2 Shrikhand,serif}
+.mu header span{font-size:17px;font-variant-numeric:tabular-nums}
+.wall{flex:1;min-height:0;background:var(--w);display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:4px;padding:5px;border-radius:0 0 12px 12px;outline:3px solid transparent;outline-offset:-3px}
+.mu.on .wall{outline-color:var(--k)}
+.rm{min-height:0;border-radius:8px;background:#22071a88;display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:6px;padding:2px 6px;overflow:hidden}
+.rm img,.rm svg{width:38px;height:100%;max-height:44px;min-height:0;object-fit:contain}
+.rm div{font-weight:900;font-size:clamp(11.5px,3vw,14px);line-height:1.1;min-width:0}
+.rm small{display:block;color:#ff9ccc;font-weight:800;font-size:12px}
+.mu.f .rm small{color:#ffd24d}
+.rm.new{animation:drop .5s}
+.mct{flex:none;min-height:118px;display:grid;align-content:center;gap:8px}
+.mrow{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.mct button{border:0;border-radius:16px;min-height:52px;font-weight:900;font-size:17px;background:#4a1238;color:#ffeaf4;padding:4px 8px}
+.mct .go{background:#ff3d9a;color:#fff;font-size:20px}.mct .gold{background:#ffd24d;color:#22071a}
+.mct .bidrow{grid-auto-flow:row;grid-template-columns:2fr 1fr}
+.mct button:disabled{opacity:.35}
+.mct .say{min-height:44px;font-size:14px;background:#3a0f2c;color:#ffc2dd}
+.mct form{display:grid;grid-template-columns:1fr auto auto;gap:8px}
+.mct input{font:inherit;font-weight:900;font-size:20px;border:3px solid #ff3d9a;border-radius:16px;background:#fff;color:#22071a;padding:0 14px;min-width:0;min-height:52px}
+.mwait{text-align:center;font-weight:900;font-size:19px;margin:0}
+.mwait small{display:block;font-size:14px;color:#ff9ccc}
+.tbar{height:6px;border-radius:6px;background:#4a1238;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:#ffd24d;transform-origin:left}
+.tbar.low i{background:#ff5a5a}
+.big3{position:absolute;inset:0;z-index:6;background:#22071af2;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:20px}
+.big3 h3{font-size:clamp(46px,14vw,84px);line-height:1}.big3 h3 span{display:block}.big3 h3 .a{color:#ff3d9a}.big3 h3 .v{font:900 20px Nunito,sans-serif;margin:8px;color:#ffc2dd}.big3 h3 .f{color:#ffd24d}
+.big3 b{font:400 120px/1 Shrikhand,serif;color:#fff}
+.off{position:absolute;left:12px;right:12px;top:42%;z-index:7;background:#fff;color:#5a0a39;border-radius:18px;padding:16px;text-align:center;font-weight:900}
+.off[hidden]{display:none}
+.fin .mst{flex-basis:20%;min-height:130px}
+.fin .mst::before{display:none}
+.verd{position:relative;z-index:1;text-align:center;padding:8px 14px}
+.verd h3{font-size:clamp(28px,8vw,42px);color:#ffd24d}.verd p{margin:6px 0 0;font-weight:800;font-size:15px}
+@media(max-height:700px){.mst{min-height:120px}.gab{display:none}.mct{min-height:104px}}
+</style>
+<section class="view" id="v-museum"><div class="room">
+  <a class="back" href="#home">&larr; all games</a>
+  <h2>Ayla vs Farag</h2>
+  <p class="lede">A live auction for two museums. Ten things go under the hammer, you have 1,000 each, and only five spots to fill.</p>
+  <div class="lob">
+    <h3 id="mHead">Opening the doors…</h3>
+    <p id="mSub" aria-live="polite"></p>
+    <div class="pickme" id="mPick"><button data-r="a" aria-pressed="false"><b>Ayla</b><span></span></button><button data-r="f" aria-pressed="false"><b>Farag</b><span></span></button></div>
+    <div class="lbtn"><button class="btn" id="mReady" disabled>I'm ready</button><button class="btn ghost" id="mInvite">Send the invite</button></div>
+    <ul class="rules">
+      <li>Bidding starts at zero. You take turns opening.</li>
+      <li>Pass and the other one gets it for their last bid. If they hadn't bid yet, it's free.</li>
+      <li>Two or three lots are mystery boxes. Could be treasure. Could be a sock.</li>
+      <li>Out of money? The other one can take anything for 1, or let you have it.</li>
+      <li>Five things and your museum is full. The rest go to the other one, unseen.</li>
+      <li>At the end you two decide who has the better museum. Good luck agreeing.</li>
+    </ul>
+  </div>
+  <details class="cred"><summary>Photo credits</summary><p>Photos come from Wikimedia Commons. Open one for its author and licence: <span id="mCred"></span>. The 3D models are Microsoft Fluent Emoji (MIT).</p></details>
+</div></section>
 <!-- SAME DAY -->
 <style>
 .sd{text-align:center;background:var(--hot);color:#fff;border-radius:34px;padding:clamp(28px,6vw,60px);box-shadow:0 10px 0 var(--deep)}
@@ -417,9 +519,9 @@ const tilts=['-1.5deg','1.5deg','-1deg','2deg'];
 $('#tiles').innerHTML=T.map(([id,t,s,c,big,art],i)=>`<a class="tile ${big}" href="#${id}" style="--c:${c};--t:${tilts[i%4]}"><div class="art">${art}</div><b>${t}</b><span>${s}</span></a>`).join('');
 
 /* ---------- router ---------- */
-const views=['home','wrapped','spend','fly','angel','stamps','penalty','match','duo','sameday'];
+const views=['home','wrapped','spend','fly','angel','stamps','penalty','match','duo','museum','sameday'];
 function route(){const h=location.hash.slice(1),v=views.includes(h)?h:'home';document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));scrollTo(0,0);
- if(v==='duo')Duo.start();else Duo.stop();if(v==='wrapped')startStory();else stopStory();if(v!=='fly'&&st==='play'){st='over';$('#eMsg').textContent='Paused. Tap to fly again.'}}
+ if(v==='museum')Museum.start();else Museum.stop();if(v==='duo')Duo.start();else Duo.stop();if(v==='wrapped')startStory();else stopStory();if(v!=='fly'&&st==='play'){st='over';$('#eMsg').textContent='Paused. Tap to fly again.'}}
 addEventListener('hashchange',route);
 
 /* ---------- wrapped ---------- */
@@ -745,6 +847,182 @@ const api={start(){if(on)return;on=true;me=Math.random().toString(36).slice(2,12
   timers=[setInterval(()=>{hello();lobby()},1200),setInterval(()=>{tick();if(mate&&S&&S.ph==='play'){send('c',{x:Math.round(mine.x),y:Math.round(mine.y),i:mine.i,h:S.bs.filter(b=>b.gone).map(b=>b.i)})}},90),setInterval(()=>{if(mate)call()},2500)];raf=requestAnimationFrame(draw)},
  stop(){if(!on)return;if(mate)send('bye');on=false;{const p=pc;pc=dc=null;sig=null;sigQ='';sigN=0;if(p)setTimeout(()=>p.close(),300)}timers.forEach(clearInterval);cancelAnimationFrame(raf);const s=socks;setTimeout(()=>s.forEach(x=>x.stop()),200);socks=[];mate=null;G=S=null}};
 return api})();
+
+/* ---------- Ayla vs Farag: two museums, one live auction ---------- */
+const Museum=(()=>{
+const ITEMS={"egypt":[["Nile felucca","26f5","Felucca_R02.jpg"],["Koshary cart","1f372","Egyptian_food_Koshary.jpg"],["Private pyramid","@pyramid","Pyramids_of_the_Giza_Necropolis.jpg"],["Siwa salt lake","1f9c2","يوم_جديد.jpg"],["Fanous collection","1f3ee","Lanterns_from_below.JPG"],["Camel","1f42b"],["Tok-tok","1f6fa","Bajaj_RE_4S_CNG_-_Three-wheeler_-_New_Delhi_2014-05-06_0889_(cropped).JPG"],["Old Cairo taxi","1f695","Black_and_white_taxis_in_Cairo.jpg"],["Mango tree","1f96d"],["Dahab beach camp","1f3d5-fe0f","Dahab_-_Egypte_07-2012_(7614814042).jpg"],["Luxor balloon ride","1f388","Balloon_over_Luxor_-_Egypt_denoised.jpg"],["Feteer for life","1f95e","Egyptian-feteer.jpg"],["Zamalek apartment","1f3e2","Cairo_Tower_(14795997855).jpg"],["Sahel chalet","1f3d6-fe0f"],["Tawla champion set","1f3b2"],["Pharaoh's cat","1f408","RoyalNefertt_Serket_of_AchetAton.jpg"],["Red Sea dolphin","1f42c"],["Khan el-Khalili shop","1f3fa","خان_الخليلي_1.jpg"],["Nubian house","1f6d6","Old_Nubian_Guest_House_and_Restaurant,_Aswan,_AG,_EGY_(48027172902).jpg"],["Alexandria sea view","1f30a","San_Stefano_Grand_Plaza.JPG"],["Tarboosh collection","@tarboosh","Fez.jpg"],["Kahk factory","1f36a","Kahk.jpg"]],"turkey":[["Bosphorus yacht","1f6e5-fe0f","Ortaköy_Mosque_and_Bosphorus_Bridge,_March_2024_01.jpg"],["Istanbul cat army","1f408-200d-2b1b"],["Turkish ice cream man","1f366","Istanbul_Dondurma.jpg"],["Baklava mountain","1f36f","Baklava(1).png"],["Grand Bazaar shop","1f3ea","Istanbul_asv2021-11_img41_Grand_Bazaar.jpg"],["Evil eye wall","1f9ff","Kapadokya'dan_Nazar_Boncuğu.jpg"],["Simit cart","1f96f","Simit-2x.JPG"],["Bosphorus ferry","26f4-fe0f"],["Hammam day","1f9d6-200d-2640-fe0f"],["Tulip garden","1f337","צבעונים.JPG"],["Tea for life","1f375","Turkish_tea2.jpg"],["Turkish drama lead","1f3ac"],["Bodrum villa","1f3e1","Sunset_over_Bodrum_I.jpg"],["Cappadocia cave hotel","1f3e8","Cappadocia_balloon_trip,_Ortahisar_Castle_(11893715185).jpg"],["Turkish breakfast","1f373"],["Turkish coffee set","2615","Türk_Kahvesi_-_Bakir_Cezve.jpg"],["Istanbul rooftop","1f307","Istanbul_Kız_Kulesi_(54511155871)_(cropped).jpg"],["Antalya beach week","26f1-fe0f","Falezlerden_Antalya_Konyaaltı_Plajına_doğru_bir_görünüm.jpg"],["Cherry orchard","1f352"],["Lokum shop","1f36c","TurkishDelightDisplay.jpg"],["Künefe, still hot","1f9c0","Künefe.jpg"],["Topkapı dagger","1f5e1-fe0f","Topkapi_Knife_04_1993.jpg"]],"spain":[["Flamenco dress","1f483","Flamenca_001.jpg"],["Giant paella","1f958","01_Paella_Valenciana_original.jpg"],["Churros truck","1f69a","Chocolate_con_churros_(27343655726).jpg"],["Ibiza villa","1f3dd-fe0f"],["Spanish guitar","1f3b8","Classical_Guitar_two_views2.png"],["A palace in Seville","1f54d","Plaza_de_España_(Sevilla)_-_01.jpg"],["Seville orange tree","1f34a"],["Sagrada Família tour","26ea","Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg"],["Alhambra at night","1f54c","Granada_-_View_from_Mirador_de_San_Nicolás_-_02.jpg"],["Madrid apartment","1f3ec","Gran_Vía_(Madrid)_1.jpg"],["La Tomatina ticket","1f345","Tomatina_2006.jpg"],["Olive grove","1fad2"],["Siesta for life","1f6cc"],["Retiro rowing boat","1f6a3","MADRID_051116_MXALX_041.jpg"],["Spanish fan","1faad"],["Stolen masterpiece","1f5bc-fe0f"],["Surf trip in Cádiz","1f3c4-200d-2640-fe0f","Cadiz_aerea.jpg"],["Key to Toledo","1f5dd-fe0f","Toledo_(37737041515).jpg"],["Heist mask","1f3ad"],["Gran Vía shopping spree","1f6cd-fe0f"],["Tenerife volcano","1f30b","Roque_Cinchado_und_Teide.jpg"],["Personal Spanish chef","1f469-200d-1f373"],["Festival in Benicàssim","1f3aa"]],"football":[["Arda's signature","1f58b-fe0f"],["Bernabéu ticket","1f39f-fe0f","Estadio_Santiago_Bernabéu_-_Real_Madrid-Real_Sociedad.jpg"],["Champions League final","1f3ab"],["Dinner with Arda","1f37d-fe0f"],["A big silver trophy","1f3c6"],["Arda's left boot","1f45f"],["Penalty at the Bernabéu","26bd"],["Champion's medal","1f947"],["Final match gloves","1f9e4"],["Bernabéu grass","1f331"],["Ultras megaphone","1f4e3"],["Free coaching licence","1f4cb"]],"jersey":[["Real Madrid jersey","@s:fff:d9b44a"],["Spain jersey","@s:c8102e:ffc72c","2006WC_SpainJersey.jpg"],["Man United jersey","@s:da1a1a:111","Shirt_Worn_by_Ryan_Giggs_(Manchester_United_Museum)_(262769296).jpg"],["Türkiye jersey","@s:fff:e30a17"],["Egypt jersey","@s:c8102e:111"],["Arda #15 jersey","@s:fff:5b3fa0:15"],["Galatasaray jersey","@h:a90432:fdb912"],["Fenerbahçe jersey","@v:14235a:ffed00"]],"music":[["Wegz concert ticket","1f3a4"],["Backstage with Wegz","1f6aa"],["A Wegz verse about you","1f399-fe0f"],["The Neighbourhood, front row","1f918"],["Joji concert ticket","1f3b5"],["Cairokee concert ticket","1f3b6"],["Grand piano","1f3b9","Steinway_Vienna_002.JPG"],["Drum kit","1f941"],["Violin","1f3bb"],["Oud","1fa95","Ūd_MET_DP340079.jpg"],["Recording studio","1f39a-fe0f"],["Saxophone","1f3b7"],["Vinyl collection","1f4bd"],["Jukebox","1f4fb","Wurlitzer_jukebox.jpg"]],"screen":[["GTA 6, version 1","1f3ae"],["PS5","1f3ae","Black_and_white_Playstation_5_base_edition_with_controller.png"],["Lucia's car","1f3ce-fe0f"],["Arthur's horse","1f40e"],["Arcade machine","1f579-fe0f","Arcade-20071020-a.jpg"],["Gaming setup","1f5a5-fe0f"],["Hogwarts letter","2709-fe0f"],["Wizard's wand","1fa84"],["Private cinema","1f37f"],["Mikasa's scarf","1f9e3"],["Expedition 33 paintbrush","1f58c-fe0f"],["Lightsaber","1f526"],["Dragon egg","1f95a"]],"tech":[["Leica","1f4f7","Leica_M6_TTL_front.jpg"],["Polaroid","1f4f8","Polaroid_SX-70_(4462345243).jpg"],["iPhone Duo","1f4f1"],["MacBook","1f4bb"],["Cinema camera","1f3a5"],["Telescope","1f52d"],["Robot butler","1f916"],["Drone show","1f386"],["Gold watch","231a"],["Huge headphones","1f3a7"],["Satellite","1f6f0-fe0f","Hubble_2009_close-up_2.jpg"]],"travel":[["House in Budapest","1f3e0","View_from_Gellért_Hill_to_the_Danube,_Hungary_-_Budapest_(28493220635).jpg"],["Private plane","1f6e9-fe0f"],["Private island","1f5fa-fe0f","Moekki.jpg"],["Trip to space","1f680"],["Swiss cabin","1f3d4-fe0f","Ormont-Dessus,_Vers-L'Eglise,_route_de_Brison_2.jpg"],["Tokyo month","1f3ef","Shibuya_Crossing,_Aerial.jpg"],["Northern lights","1f30c","Aurora_borealis_over_Eielson_Air_Force_Base,_Alaska.jpg"],["Paris week","1f950","Tour_Eiffel_Wikimedia_Commons_(cropped).jpg"],["Hot spring in Iceland","2668-fe0f"],["Castle in Scotland","1f3f0","Eilean_Donan_Castle,_Scotland_-_Jan_2011.jpg"],["Venice gondola","1f6f6","Gondola_Ride.jpg"],["Rome Vespa","1f6f5","PerthVespa.jpg"],["Submarine","1f93f"],["Camper van","1f690"]],"cars":[["Vintage Mercedes","1f698","Fox_Classic_Car_Collection,_2008_(02).JPG"],["Classic Cadillac","1f697","67_Cadillac_Eldorado_(14277560774)_cropped.jpg"],["G-Class","1f699","Mercedes-Benz_W463_G_350_BlueTEC_01_(cropped).jpg"],["Ducati","1f3cd-fe0f","Ducati_Panigale_V4_-_Tuning_World_Bodensee_2018,_Friedrichshafen_(OW1A0484).jpg"],["Helicopter","1f681"],["Monster truck","1f6fb"]],"dental":[["Dental clinic","1f3e5"],["Golden dental chair","1f4ba","Dental_Chair_UMSOD.jpg"],["A year with no endo","1f4c5"],["Dental microscope","1f52c","SYNCA_CJ-Optik_Flexion_Twin_microscope_and_A-dec_500_LED_lights.jpg"],["Patient who's on time","23f0"],["Diamond tooth","1f9b7"],["Smiling X-ray","1fa7b"],["Self-cleaning tools","2728"]],"animals":[["Pet swan","1f9a2","CygneVaires.jpg"],["Penguin","1f427","Aptenodytes_forsteri_-Snow_Hill_Island,_Antarctica_-adults_and_juvenile-8.jpg"],["Baby tiger","1f42f"],["Flamingo","1f9a9","Flamingos_Laguna_Colorada.jpg"],["Wise owl","1f989"],["Fox","1f98a"],["Unicorn","1f984"],["Baby elephant","1f418"],["Red panda","1f43c","Red_Panda_(24986761703).jpg"],["Peacock","1f99a"],["Falcon","1f985"],["Baby dinosaur","1f995"]],"treasure":[["Diamond ring","1f48d"],["Moon rock","1f315"],["A real T-rex","1f996","Tyrannosaurus_Rex_Holotype.jpg"],["Queen's crown","1f451","Imperial_State_Crown.png"],["Meteorite","2604-fe0f","Namibie_Hoba_Meteorite_05.JPG"],["Blank cheque","1f4b8"],["Knight's armour","1f6e1-fe0f"],["Real wings","1fabd"],["Vampire coat","1f9db-200d-2640-fe0f"],["Angel halo","1f607"],["Genie, one wish","1f9de"],["Pirate map","1f3f4-200d-2620-fe0f"],["Crystal ball","1f52e"],["Ancient scroll","1f4dc"],["Giant diamond","1f48e","Hope_Diamond.jpg"],["Marble statue","1f5ff"],["Magic mirror","1fa9e"],["Secret garden","1f339"],["Time machine","23f3"],["Gold bars","1fa99"]],"bad":[["Broken K-file","1faa1","Endodontic_instruments.jpg"],["Dabur Amla oil","1f9f4"],["Peroxide hair dye","1f487-200d-2640-fe0f"],["8-hour cure-all lecture","1f468-200d-1f3eb"],["Difficult patient","1f624"],["Used lip balm","1f444"],["Barcelona jersey","@v:a50044:004d98"],["\"Ardo\" jersey","@s:eee:bbb:51"],["Yesterday's match ticket","1f39f-fe0f"],["GTA 6 on a burned CD","1f4bf"],["Soap in an iPhone box","1f9fc"],["Broken charger","1f50c"],["Supermarket CCTV","1f4f9"],["Angry goose","1fabf","Greylag_Goose_-_St_James's_Park,_London_-_Nov_2006.jpg"],["Sewing kit biscuit tin","1f9f5","2019-11-29_14_52_43_The_interior_of_a_tin_of_McKenzie_&_Lloyds_Danish_Style_Butter_Cookies_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg"],["One left slipper","1fa74"],["Family group chat","1f4ac"],["Watery hot chocolate","1f95b"],["Millionaire course","1f4c8"],["Old pickle jar","1fad9"],["Holey sock","1f9e6"],["Cockroach","1fab3"],["Flat tyre","1f6de"],["Monday 8am lecture","1f971"],["Old bread","1f35e"],["Tax bill","1f9fe"],["Mosquito","1f99f"],["Broken umbrella","2602-fe0f"],["Cairo traffic","1f6a6"],["A rock","1faa8"],["Haunted doll","1fa86"],["Banana peel","1f34c"],["Dead printer","1f5a8-fe0f"],["Used plunger","1faa0","Plopper.jpg"],["Onion perfume","1f9c5"],["Rubbish bag","1f5d1-fe0f"],["Spider","1f577-fe0f"],["Rat","1f400"],["Dead phone battery","1faab"],["Wet shoes","1f97e"]]};
+const ALL=[];Object.entries(ITEMS).forEach(([k,l])=>l.forEach(([n,e,p])=>ALL.push({n,e,p,k})));
+const NM={a:'Ayla',f:'Farag'},LOTS=10,SPOTS=5,CASH=1000,TT=25,SAY=['Too much','Mine','Take it','♡'];
+const NET=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt'],TOPIC='aylafun268/ayla-vs-farag/v1';
+const te=new TextEncoder(),td=new TextDecoder(),hall=$('#mHall');
+const ses={get(k){try{return JSON.parse(sessionStorage.getItem('ayla_'+k))}catch(e){return null}},set(k,v){try{sessionStorage.setItem('ayla_'+k,JSON.stringify(v))}catch(e){}}};
+let on=false,socks=[],me,mate,mateSeen=0,mateRole='',mateReady=false,ready=false,full=0,seen=new Set(),seq=0,stSeq=0,timers=[],G=null,S=null,clock=0,left=0,rk='',want=null,typing=false,sure=0,role=store.get('musRole','');
+const other=r=>r==='a'?'f':'a';
+/* tiny MQTT 3.1.1 client: just enough to pass small messages between two browsers */
+const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
+const pkt=(h,b)=>{const l=[];let n=b.length;do{let x=n%128;n=n>>7;l.push(n?x|128:x)}while(n);return new Uint8Array([h,...l,...b])};
+function link(url){const o={up:false,dead:false,wait:1000};
+ const dial=()=>{if(o.dead)return;let ws,buf=new Uint8Array(0),ping;
+  try{ws=o.ws=new WebSocket(url,'mqtt')}catch(e){return}
+  ws.binaryType='arraybuffer';
+  ws.onopen=()=>ws.send(pkt(0x10,[...str('MQTT'),4,2,0,40,...str('ayla'+Math.random().toString(36).slice(2,12))]));
+  ws.onmessage=e=>{const a=new Uint8Array(e.data),j=new Uint8Array(buf.length+a.length);j.set(buf);j.set(a,buf.length);buf=j;
+   for(;;){if(buf.length<2)return;let n=0,m=1,p=1,x;do{if(p>=buf.length)return;x=buf[p++];n+=(x&127)*m;m*=128}while(x&128);
+    if(buf.length<p+n)return;const t=buf[0]>>4,b=buf.slice(p,p+n);buf=buf.slice(p+n);
+    if(t===2){if(b[1]){ws.close();return}ws.send(pkt(0x82,[0,1,...str(TOPIC),0]));ping=setInterval(()=>ws.readyState===1&&ws.send(new Uint8Array([0xC0,0])),20000)}
+    else if(t===9){o.up=true;o.wait=1000;lobby();hello()}
+    else if(t===3){try{recv(JSON.parse(td.decode(b.slice(2+(b[0]<<8|b[1])))))}catch(err){}}}};
+  ws.onclose=()=>{clearInterval(ping);o.up=false;if(!o.dead){lobby();setTimeout(dial,o.wait);o.wait=Math.min(o.wait*2,15000)}}};
+ o.send=b=>{if(o.up&&o.ws.readyState===1)o.ws.send(b)};
+ o.stop=()=>{o.dead=true;if(o.ws)o.ws.close()};dial();return o}
+/* once both are in, the two browsers talk directly (WebRTC); the public relays only introduce them, and stay as the backup.
+   Connection details contain IP addresses, so they are encrypted end to end before touching a public relay. */
+let kp,pub='',mpub='',pc,dc,sig,sigQ='',sigN=0;
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),un64=t=>Uint8Array.from(atob(t),q=>q.charCodeAt(0));
+const direct=()=>dc&&dc.readyState==='open';
+const key=async()=>crypto.subtle.deriveKey({name:'ECDH',public:await crypto.subtle.importKey('raw',un64(mpub),{name:'ECDH',namedCurve:'P-256'},false,[])},kp.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const seal=async t=>{const iv=crypto.getRandomValues(new Uint8Array(12));return b64(iv)+'.'+b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(),te.encode(t)))};
+const unseal=async t=>{const[i,b]=t.split('.');return td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(i)},await key(),un64(b)))};
+function hang(){sig=null;sigQ='';sigN=0;const p=pc;pc=dc=null;if(p)p.close()}
+function peer(){const p=pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]});return p}
+function wire(ch){dc=ch;ch.onmessage=e=>{try{recv(JSON.parse(e.data))}catch(x){}}}
+const gathered=p=>new Promise(ok=>{if(p.iceGatheringState==='complete')return ok();p.addEventListener('icegatheringstatechange',()=>p.iceGatheringState==='complete'&&ok());setTimeout(ok,2500)});
+async function call(){if(!isHost()||!mpub||!pub||direct()||!window.RTCPeerConnection)return;
+ try{if(!sig||sigN>=5){if(sigN>=15)return;const n=sigN;hang();sigN=n>=5?n+1:0;sig={busy:1};const q=sigQ=Math.random().toString(36).slice(2,8),p=peer();wire(p.createDataChannel('g'));await p.setLocalDescription(await p.createOffer());await gathered(p);if(p!==pc)return;sig={o:await seal(p.localDescription.sdp),q}}
+  if(sig&&sig.o){sigN++;send('of',sig)}}catch(e){}}
+async function signal(m){try{
+ if(m.t==='of'&&!isHost()){if(m.q===sigQ){if(sig&&sig.a)send('an',sig);return}hang();const q=sigQ=m.q,p=peer();p.ondatachannel=e=>wire(e.channel);await p.setRemoteDescription({type:'offer',sdp:await unseal(m.o)});await p.setLocalDescription(await p.createAnswer());await gathered(p);if(p!==pc)return;sig={a:await seal(p.localDescription.sdp),q};send('an',sig)}
+ else if(m.t==='an'&&isHost()&&m.q===sigQ&&pc&&pc.signalingState==='have-local-offer')await pc.setRemoteDescription({type:'answer',sdp:await unseal(m.a)})}catch(e){}}
+
+function send(t,x){const j=JSON.stringify({f:me,n:++seq,t,...x});if(direct()){try{dc.send(j);if(t!=='hi'&&t!=='bye')return}catch(e){}}const b=pkt(0x30,[...str(TOPIC),...te.encode(j)]);socks.forEach(s=>s.send(b))}
+
+const hello=()=>send('hi',{p:mate||'',r:ready?1:0,w:role,k:pub});
+const isHost=()=>mate&&me<mate;
+
+function recv(m){if(!on||!m||typeof m.f!=='string'||m.f===me)return;
+ const k=m.f+m.n;if(seen.has(k))return;seen.add(k);if(seen.size>600)seen=new Set([...seen].slice(-200));
+ if(m.t==='bye'){if(m.f===mate)drop('They left the museum.');return}
+ if(!mate){if(m.t!=='hi')return;if(m.p&&m.p!==me){full=Date.now();lobby();return}mate=m.f;mpub='';hang();stSeq=0;full=0;const o=ses.get('mus');if(isHost()&&o&&o.mate===mate&&Date.now()-o.at<18e5){G=o.G;clock=Date.now()}hello()}
+ if(m.f!==mate)return;
+ if(m.t==='hi'&&m.p&&m.p!==me){drop('');return}
+ mateSeen=Date.now();
+ if(m.t==='of'||m.t==='an'){signal(m);return}
+ if(m.t==='hi'){if(m.k)mpub=m.k;mateRole=NM[m.w]?m.w:'';mateReady=!!m.r;if(role&&role===mateRole&&!S){if(!isHost()){role='';ready=false}else mateRole='';hello()}lobby();begin()}
+ else if(m.t==='act'){if(isHost()&&G)act(roleOf(mate),m)}
+ else if(m.t==='sh'){if(SAY[m.k]&&m.u!==lastU){lastU=m.u;shout(m.k,S?other(mineR()):'a')}}
+ else if(m.t==='s'&&!isHost()&&m.n>stSeq){stSeq=m.n;take(m.s)}}
+let lastU='';
+const roleOf=id=>G.who.a===id?'a':'f',mineR=()=>S&&S.who.a===me?'a':'f';
+function drop(why){hang();mate=null;mateReady=ready=false;mateRole='';G=S=null;rk='';want=null;ses.set('mus',null);show(false);lobby(why)}
+function show(v){$('#mG').hidden=!v;document.body.classList.toggle('inmus',v)}
+function lobby(why){if(!on)return;const up=socks.some(s=>s.up),busy=full&&Date.now()-full<6000;
+ $('#mHead').textContent=!up?'Opening the doors…':mate?'Both owners are here':busy?'The auction is full':role?'Waiting for '+NM[other(role)]:'Who are you?';
+ $('#mSub').textContent=why||(!up?'Connecting. This takes a few seconds.':!role?'Pick your museum.':mate?(ready&&!mateReady?'Waiting for them to press ready.':!mateRole?'They\'re still picking a side.':'Press ready when you are.'):busy?'Two people are already bidding.':'Stay on this page. The moment they open it too, you\'ll be put together.');
+ $('#mPick').querySelectorAll('button').forEach(b=>{const r=b.dataset.r;b.setAttribute('aria-pressed',r===role);b.disabled=ready||r===mateRole;b.querySelector('span').textContent=r===role?(ready?'you, ready':'you'):r===mateRole?(mateReady?'them, ready':'them'):'free'});
+ $('#mReady').disabled=!mate||!role||ready}
+
+/* ---- the host runs the auction ---- */
+const pick=l=>l[Math.floor(Math.random()*l.length)],mix=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[l[i],l[j]]=[l[j],l[i]]}return l};
+function deal(){ /* 10 lots, no more than two of a kind; bad things only ever hide in boxes, and at least one box is good */
+ const old=store.get('musOld',[]),fresh=l=>{const f=l.filter(i=>!old.includes(i));return f.length>12?f:l},ids=ALL.map((_,i)=>i),cnt={},pics=new Set(),out=[];
+ const boxes=Math.random()<.5?2:3,bad=boxes===2?1:pick([1,2]);
+ mix(fresh(ids.filter(i=>ALL[i].k==='bad'))).slice(0,bad).forEach(i=>out.push({c:i,q:1}));
+ for(const i of mix(fresh(ids.filter(i=>ALL[i].k!=='bad')))){if(out.length>=LOTS)break;const {k,e}=ALL[i];if((cnt[k]||0)>=(k==='jersey'?1:2)||pics.has(e))continue;cnt[k]=(cnt[k]||0)+1;pics.add(e);out.push({c:i,q:out.length<boxes?1:0})}
+ store.set('musOld',[...old,...out.map(x=>x.c)].slice(-90));return mix(out)}
+function begin(){if(!isHost()||G||!ready||!mateReady||!role||!mateRole||role===mateRole)return;
+ G={ph:'intro',left:4,lots:deal(),n:-1,first:pick(['a','f']),who:{[role]:me,[mateRole]:mate},cur:'a',b:0,by:'',m:{a:CASH,f:CASH},h:{a:[],f:[]},sold:null,vote:{},split:0,win:'',tid:1};clock=Date.now();tell()}
+const go=(ph,t)=>{G.ph=ph;G.left=t;G.tid++};
+function next(){G.n++;G.b=0;G.by='';G.sold=null;if(G.n>=LOTS){go('vote',0);return}
+ const st=G.n%2?other(G.first):G.first,fu=['a','f'].find(r=>G.h[r].length>=SPOTS);
+ if(fu){G.cur=other(fu);G.lots[G.n].q=1;go('box',9);return}
+ const br=['a','f'].filter(r=>G.m[r]<1);
+ if(br.length===2){G.cur=st;award(st,0,'broke');return}
+ if(br.length){G.cur=other(br[0]);go('offer',TT);return}
+ G.cur=st;go('bid',TT)}
+function award(to,p,why){G.m[to]-=p;const l=G.lots[G.n];G.h[to].push([l.c,p,l.q]);G.sold={to,p,why};go('sold',l.q?6:3.6)}
+function act(r,a){if(!G||a.i!==G.tid)return;
+ if(G.ph==='bid'&&r===G.cur){
+  if(a.k==='bid'){const v=Math.floor(+a.v);if(!(v>G.b&&v<=G.m[r]))return;G.b=v;G.by=r;const o=other(r);if(G.m[o]<=v)award(r,v,'max');else{G.cur=o;go('bid',TT)}}
+  else if(a.k==='pass')award(other(r),G.b,'pass')}
+ else if(G.ph==='offer'&&r===G.cur){if(a.k==='take')award(r,1,'one');else if(a.k==='pass')award(other(r),0,'gift')}
+ else if(G.ph==='box'&&a.k==='open')award(G.cur,0,'box');
+ else if(G.ph==='vote'&&NM[a.v]){G.vote[r]=a.v;if(G.vote.a&&G.vote.f){if(G.vote.a===G.vote.f){G.win=G.vote.a;go('end',0)}else{G.split++;if(G.split>=3)go('end',0);else go('split',4)}}}
+ else return;tell()}
+function tick(){if(!on)return;const q=mateSeen?Date.now()-mateSeen:0;
+ if(mate&&q>(S&&S.ph!=='end'?120000:10000)&&!(S&&S.ph==='end')){drop('Lost them. If they come back, you\'ll be put together again.');return}
+ const n=Date.now(),dt=Math.min(1.2,(n-clock)/1000);clock=n;
+ const o=$('#mOff');if(o)o.hidden=!(mate&&q>4000&&S&&S.ph!=='end');
+ if(q>4000)return;
+ if(G&&isHost()&&['intro','bid','offer','box','sold','split'].includes(G.ph)){G.left-=dt;
+  if(G.left<=0){const p=G.ph;if(p==='intro'||p==='sold')next();else if(p==='bid'||p==='offer')act(G.cur,{i:G.tid,k:'pass'});else if(p==='box')act(G.cur,{i:G.tid,k:'open'});else{G.vote={};go('vote',0)}tell()}left=G?G.left:left}
+ else left=Math.max(0,left-dt);
+ bar()}
+function tell(){if(!G)return;const l=G.lots[G.n],open=l&&(!l.q||G.ph==='sold');
+ const s={ph:G.ph,l:+Math.max(0,G.left).toFixed(1),n:G.n,who:G.who,c:open?l.c:-1,q:l?l.q:0,cur:G.cur,b:G.b,by:G.by,m:G.m,h:G.h,so:G.sold,v:G.ph==='vote'?{a:!!G.vote.a,f:!!G.vote.f}:G.vote,sp:G.split,w:G.win,i:G.tid};
+ send('s',{s});take(s);ses.set('mus',{mate,G,at:Date.now()})}
+function take(s){if(!s||!s.who||!s.h)return;if(s.ph==='end'&&$('#mG').hidden&&ready)return;
+ S=s;if(Math.abs(left-s.l)>.7||rk==='')left=s.l;if(want&&want.i!==s.i)want=null;
+ const k=[s.i,s.ph,s.v.a,s.v.f].join();if(k!==rk){rk=k;typing=false;left=s.l;show(true);render()}}
+function dome(a){if(!S)return;want={...a,i:S.i};if(isHost())act(mineR(),want);else{send('act',want);render()}}
+
+/* ---- looks ---- */
+const shirt=e=>{const[t,a,b,n]=e.slice(1).split(':'),id='j'+a+b+t;const pat=t==='v'?`<path d="M14 4h6v40h-6zM28 4h6v40h-6z" fill="#${b}"/>`:t==='h'?`<path d="M24 0h24v48H24z" fill="#${b}"/>`:'';
+ return `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="${id}"><path d="M16 5L3 12l5 10 5-3v24h22V19l5 3 5-10-13-7c-1 4-4 6-8 6s-7-2-8-6z"/></clipPath></defs><g clip-path="url(#${id})"><path d="M0 0h48v48H0z" fill="#${a}"/>${pat}<path d="M15 4c1 6 5 9 9 9s8-3 9-9" fill="none" stroke="#${b}" stroke-width="3"/><path d="M1 11l7 13M47 11l-7 13" stroke="#${b}" stroke-width="4"/></g>${n?`<text x="24" y="35" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="15" fill="#${b}">${n}</text>`:''}</svg>`};
+const ART={'@pyramid':'<svg viewBox="0 0 48 48"><path d="M24 6L46 42H24z" fill="#d99a2b"/><path d="M24 6L2 42h22z" fill="#ffd24d"/></svg>','@tarboosh':'<svg viewBox="0 0 48 48"><path d="M13 12h22l5 26H8z" fill="#c2185b"/><path d="M24 10l12 6v14" stroke="#22071a" stroke-width="2.5" fill="none"/></svg>'};
+const flat=x=>x.e[0]!=='@'?`<img src="m/${x.e}.webp" alt="" draggable="false">`:ART[x.e]||shirt(x.e);
+const src=(p,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(p)+'?width='+w;
+/* real photos hang in a frame; if one fails to load, the model takes its place */
+const pic=(x,w)=>x.p?`<img class="ph" src="${src(x.p,w)}" alt="" draggable="false" referrerpolicy="no-referrer" data-c="${ALL.indexOf(x)}">`:flat(x);
+hall.addEventListener('error',e=>{const t=e.target;if(t.classList&&t.classList.contains('ph')){const w=document.createElement('template');w.innerHTML=flat(ALL[t.dataset.c]);const n=w.content.firstChild;n.setAttribute('class',t.className.replace('ph',''));t.replaceWith(n)}},true);
+const BOX='<img src="m/1f381.webp" alt="" draggable="false">';
+function museum(r){const hot=(S.ph==='bid'||S.ph==='offer'||S.ph==='box')&&S.cur===r,h=S.h[r],wait=S.ph==='sold'&&S.q&&S.so.to===r;
+ return `<div class="mu ${r}${hot?' on':''}"><div class="gab"></div><header><b>${NM[r]}</b><span>${fmt(S.m[r])}</span></header><div class="wall">${Array.from({length:SPOTS},(_,i)=>{const x=h[i];if(!x)return'<div class="rm"></div>';const nw=S.ph==='sold'&&S.so.to===r&&i===h.length-1;return `<div class="rm${nw?' new':''}">${nw&&wait?BOX+'<div>Opening…</div>':pic(ALL[x[0]],200)+`<div>${ALL[x[0]].n}</div><small>${x[1]?fmt(x[1]):'free'}</small>`}</div>`}).join('')}</div></div>`}
+function said(){const c=NM[S.cur],o=NM[other(S.cur)];
+ if(S.ph==='bid')return S.b?`${fmt(S.b)} from ${NM[S.by]}. ${c}?`:`${c} opens. From zero.`;
+ if(S.ph==='offer')return `${o} is broke. ${c}, take it for 1?`;
+ if(S.ph==='box')return `${o} is full. ${c} gets this one, unseen.`;
+ if(S.ph==='sold'){const t=NM[S.so.to];return{pass:S.so.p?`Sold to ${t}!`:`${t} gets it for nothing.`,max:`${NM[other(S.so.to)]} can't top that. Sold!`,one:`${t}, for a single coin.`,gift:`A gift for poor ${t}.`,box:`Let's see it, ${t}.`,broke:`Nobody has money. ${t} takes it.`}[S.so.why]}return''}
+function stage(){const x=S.c>=0?ALL[S.c]:null,rv=S.ph==='sold'&&S.q,bad=x&&x.k==='bad';
+ return `<div class="mst">${rv?`<span class="tag late ${bad?'bad':'good'}">${bad?'Ouch':'Treasure'}</span>`:S.q?'<span class="tag q">Mystery</span>':''}
+ <div class="obj">${rv?`<div class="was">${BOX}</div>${pic(x,500).replace('<img class="','<img class="now ').replace('<img src','<img class="now" src').replace('<svg ','<svg class="now" ')}`:x?pic(x,500):BOX}</div><div class="ped">${x?(rv?`<span class="late">${x.n}</span>`:x.n):'What\'s inside?'}</div></div>`}
+function ctl(){const r=mineR(),my=S.cur===r,cash=S.m[r],b=S.b,says=`<div class="mrow">${SAY.map((s,i)=>`<button class="say" data-s="${i}"${s==='♡'?' aria-label="Heart"':''}>${s}</button>`).join('')}</div>`,off=want?' disabled':'';
+ if(S.ph==='sold')return `<p class="mwait">${S.so.p?`${NM[S.so.to]} paid ${fmt(S.so.p)}`:`${NM[S.so.to]} paid nothing`}</p>${says}`;
+ if(S.ph==='box')return `<div class="mrow"><button class="gold" data-a="open"${off}>Open it</button></div>${says}`;
+ if(!my)return `<p class="mwait">${NM[S.cur]} is thinking…</p>${says}`;
+ if(S.ph==='offer')return `<div class="mrow"><button class="go" data-a="take"${off}>Take it for 1</button><button data-a="pass"${off}>Let them have it</button></div>`;
+ if(typing)return `<form id="mForm"><input id="mAmt" type="number" inputmode="numeric" min="${b+1}" max="${cash}" step="1" placeholder="${b+1} to ${cash}" aria-label="Your bid"><button class="go" style="min-width:84px">Bid</button><button type="button" data-a="untype">Back</button></form>`;
+ const main=Math.min(b+10,cash),st=[25,50,100];
+ return `<div class="mrow bidrow"><button class="go" data-b="${main}"${off}>${main===cash?'All in, '+fmt(main):'Bid '+fmt(main)}</button><button data-a="pass"${off}>Pass</button></div><div class="mrow">${st.map(v=>`<button data-b="${b+v}"${b+v>cash||want?' disabled':''} aria-label="Bid ${b+v}">+${v}</button>`).join('')}<button data-a="type"${off}>Other</button></div>`}
+function render(){if(!S)return;const r=mineR(),fin=['vote','split','end'].includes(S.ph);
+ const top=`<div class="mtop"><button data-a="quit">Leave</button><b>${fin?'The verdict':S.n<0?'':'Lot '+(S.n+1)+' of '+LOTS}</b><span></span></div>`,offl='<div class="off" id="mOff" hidden>Hold on, their signal dropped. The auction is paused.</div>';
+ if(S.ph==='intro'){hall.innerHTML=`<div class="big3"><h3><span class="a">Ayla</span><span class="v">vs</span><span class="f">Farag</span></h3><b id="mCnt">3</b></div>`+offl;bar();return}
+ let mid,bot;
+ if(fin){const o=other(r),win=S.w;
+  mid=`<div class="mst"><div class="verd">${S.ph==='vote'?`<h3>Whose is better?</h3><p>${S.v[r]?`Vote locked. Waiting for ${NM[o]}.`:'Look at both museums. Argue first, then vote.'}</p>`:S.ph==='split'?`<h3>No deal</h3><p>${S.v.a==='a'?'You each voted for yourselves. Shocking. Argue some more.':'You each voted for the other. Sweet, but useless. Again.'}</p>`:win?`<h3>${NM[win]} wins</h3><p>Even ${NM[other(win)]} agreed. That's on record now.</p>`:'<h3>A draw</h3><p>Three votes, zero agreement. Two best museums in the world, then.</p>'}</div></div>`;
+  bot=S.ph==='vote'&&!S.v[r]?`<div class="mrow"><button class="go" data-v="a"${want?' disabled':''}>Ayla's</button><button class="gold" data-v="f"${want?' disabled':''}>Farag's</button></div>`:S.ph==='end'?'<div class="mrow"><button class="go" data-a="again">Again</button><button data-a="quit">Leave</button></div>':`<div class="mrow">${SAY.map((s,i)=>`<button class="say" data-s="${i}">${s}</button>`).join('')}</div>`}
+ else{mid=stage()+`<div class="mbid"><img src="m/1f9a2.webp" alt=""><p id="mSaid">${said()}</p><b>${S.ph==='sold'?fmt(S.so.p):S.ph==='bid'?fmt(S.b):''}</b></div>`;bot=ctl()}
+ hall.classList.toggle('fin',fin);hall.innerHTML=top+mid+`<div class="mus">${museum('a')}${museum('f')}</div><div class="tbar"${['bid','offer','box'].includes(S.ph)?'':' style="visibility:hidden"'}><i id="mBar"></i></div><div class="mct">${bot}</div>`+offl;bar()}
+function bar(){if(!S)return;const i=$('#mBar');if(i){i.style.transform=`scaleX(${Math.max(0,Math.min(1,left/(S.ph==='box'?9:TT)))})`;i.parentNode.classList.toggle('low',left<7);
+  if(S.ph==='bid'&&S.b){const t=left<4?'Going twice…':left<8?'Going once…':'';const p=$('#mSaid');if(t&&p&&p.textContent!==t)p.textContent=t}}
+ const c=$('#mCnt');if(c)c.textContent=Math.max(1,Math.min(3,Math.ceil(left)))}
+function shout(k,r){if($('#mG').hidden)return;const s=document.createElement('div');s.className='shb '+r;s.textContent=SAY[k];const h=hall.querySelector('.mst')||hall;h.querySelectorAll('.shb.'+r).forEach(x=>x.remove());h.appendChild(s);setTimeout(()=>s.remove(),2400)}
+hall.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!S)return;const d=b.dataset;
+ if(d.s){const k=+d.s,u=Math.random();shout(k,mineR());[0,150,400].forEach(w=>setTimeout(()=>on&&mate&&send('sh',{k,u}),direct()?0:w))}
+ else if(d.b)dome({k:'bid',v:+d.b});else if(d.v)dome({k:'vote',v:d.v});
+ else if(d.a==='type'){typing=true;render();$('#mAmt').focus()}else if(d.a==='untype'){typing=false;render()}
+ else if(d.a==='quit'){if(S.ph!=='end'&&Date.now()-sure>3000){sure=Date.now();b.textContent='Sure?';setTimeout(()=>{if(b.isConnected)b.textContent='Leave'},3000)}else location.hash='home'}
+ else if(d.a==='again'){G=S=null;rk='';want=null;ses.set('mus',null);show(false);ready=true;hello();lobby();begin()}
+ else if(d.a)dome({k:d.a})});
+hall.addEventListener('submit',e=>{e.preventDefault();const i=$('#mAmt'),v=Math.floor(+i.value);if(v>S.b&&v<=S.m[mineR()])dome({k:'bid',v});else{i.value='';i.focus()}});
+$('#mPick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;role=b.dataset.r;store.set('musRole',role);hello();lobby()});
+$('#mReady').onclick=()=>{if(!mate||!role)return;ready=true;hello();lobby();begin()};
+$('#mInvite').onclick=async()=>{const url=location.href.split('#')[0]+'#museum',text='Your museum is empty and I have 1,000. Come bid.';
+ try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+' '+url);$('#mInvite').textContent='Copied. Paste it to them';setTimeout(()=>$('#mInvite').textContent='Send the invite',2500)}}catch(e){if(e.name!=='AbortError')$('#mSub').textContent='Send them this link: '+url}};
+$('#mCred').innerHTML=ALL.filter(x=>x.p).map(x=>`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(x.p)}" target="_blank" rel="noopener">${x.n}</a>`).join(', ');
+return{start(){if(on)return;on=true;me=ses.get('musId')||Math.random().toString(36).slice(2,12);ses.set('musId',me);mate=null;mateSeen=0;mateRole='';mateReady=ready=false;full=0;seen=new Set();seq=Date.now()%1e9*100;stSeq=0;G=S=null;rk='';want=null;show(false);
+  socks=NET.map(link);pub='';if(window.crypto&&crypto.subtle)crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']).then(async q=>{kp=q;pub=b64(await crypto.subtle.exportKey('raw',q.publicKey));if(on)hello()}).catch(()=>{});lobby();clock=Date.now();
+  timers=[setInterval(()=>{hello();if($('#mG').hidden)lobby()},1200),setInterval(tick,200),setInterval(()=>{if(G&&isHost())tell()},700),setInterval(()=>{if(want&&S&&want.i===S.i&&!isHost())send('act',want)},450),setInterval(()=>{if(mate)call()},2500)]},
+ stop(){if(!on)return;if(mate)send('bye');on=false;show(false);timers.forEach(clearInterval);ses.set('mus',null);const p=pc,s=socks;pc=dc=null;sig=null;sigQ='';sigN=0;setTimeout(()=>{if(p)p.close();s.forEach(x=>x.stop())},300);socks=[];mate=null;G=S=null}}})();
 
 /* ---------- same day ---------- */
 const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());let next=new Date(now.getFullYear(),7,26);if(next<today)next=new Date(now.getFullYear()+1,7,26);
