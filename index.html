@@ -431,7 +431,7 @@ body.inmus{overflow:hidden}
     <ul class="rules">
       <li>Bidding starts at zero. You take turns opening.</li>
       <li>Pass and the other one gets it for their last bid. If they hadn't bid yet, it's free.</li>
-      <li>Two or three lots are mystery boxes. Could be treasure. Could be a sock.</li>
+      <li>Two or three lots are mystery boxes. You bid blind, then it opens. Could be treasure. Could be a sock.</li>
       <li>Out of money? The other one can take anything for 1, or let you have it.</li>
       <li>Five things and your museum is full. The rest go to the other one, unseen.</li>
       <li>At the end you two decide who has the better museum. Good luck agreeing.</li>
@@ -506,6 +506,7 @@ let inside=false;try{inside=sessionStorage.getItem('ayla_in')==='1'}catch(e){}
 
 /* ---------- home tiles ---------- */
 const T=[
+ ['museum','Ayla vs Farag','live auction, two museums, one winner','#7d0f4f','wide','<svg viewBox="0 0 400 100"><path d="M40 34L98 10l58 24z" fill="#ff3d9a"/><path d="M46 38h104v52H46z" fill="#ffd6ea"/><g fill="#ff3d9a"><path d="M54 42h9v44h-9zM82 42h9v44h-9zM106 42h9v44h-9zM134 42h9v44h-9z"/></g><path d="M244 34l58-24 58 24z" fill="#ffd24d"/><path d="M250 38h104v52H250z" fill="#fff1bf"/><g fill="#ffd24d"><path d="M258 42h9v44h-9zM286 42h9v44h-9zM310 42h9v44h-9zM338 42h9v44h-9z"/></g><path d="M170 26h60v46h-60z" fill="#ffd24d"/><path d="M176 32h48v34h-48z" fill="#5a0a39"/><text x="200" y="60" text-anchor="middle" font-family="Shrikhand,serif" font-size="30" fill="#ff8cc8">?</text><path d="M36 90h328v5H36z" fill="#22071a"/></svg>'],
  ['duo','Two dentists, one mouth','live, for two people on two devices','#ff8cc4','wide','<svg viewBox="0 0 400 100"><ellipse cx="200" cy="50" rx="96" ry="42" fill="#ff3d9a"/><ellipse cx="200" cy="50" rx="84" ry="34" fill="#1c0414"/><circle cx="176" cy="54" r="21" fill="#fff4c9"/><g fill="#8fd14f" stroke="#5a0a39" stroke-width="2"><circle cx="176" cy="54" r="9"/></g><circle cx="173" cy="52" r="2" fill="#5a0a39"/><circle cx="180" cy="52" r="2" fill="#5a0a39"/><g fill="#d8ffb0"><circle cx="222" cy="40" r="2.4"/><circle cx="229" cy="40" r="2.4"/><circle cx="244" cy="60" r="2.4"/><circle cx="251" cy="60" r="2.4"/></g><path d="M60 84L160 60" stroke="#ffd24d" stroke-width="9" stroke-linecap="round"/><path d="M340 84L212 60" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M212 60l-18-3" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'],
  ['wrapped','Ayla\'s 2026 Wrapped','your year, story-style','#ff3d9a','big','<svg viewBox="0 0 200 100"><rect x="18" y="12" width="44" height="76" rx="10" fill="#fff"/><rect x="78" y="6" width="44" height="88" rx="10" fill="#5a0a39"/><rect x="138" y="12" width="44" height="76" rx="10" fill="#ffd24d"/><text x="100" y="44" text-anchor="middle" font-family="Shrikhand,serif" font-size="22" fill="#ff8cc8">20</text><text x="100" y="68" text-anchor="middle" font-family="Shrikhand,serif" font-size="22" fill="#ff8cc8">26</text><path d="M40 66c-12-9-15-14-15-19a7 7 0 0115-2 7 7 0 0115 2c0 5-3 10-15 19z" fill="#ff3d9a"/><path d="M160 30v30a7 7 0 11-4-6V34l14-3v22a7 7 0 11-4-6V36z" fill="#ff3d9a"/></svg>'],
  ['spend','Spend Ayla\'s money','every camera on Earth','#ffb3d6','','<svg viewBox="0 0 100 100"><g transform="translate(14 12) scale(1.5)">'+I.camera.replace(/<\/?svg[^>]*>/g,'')+'</g><text x="78" y="30" font-family="Shrikhand,serif" font-size="22" fill="#5a0a39">£</text></svg>'],
@@ -933,6 +934,8 @@ function begin(){if(!isHost()||G||!ready||!mateReady||!role||!mateRole||role===m
  G={ph:'intro',left:4,lots:deal(),n:-1,first:pick(['a','f']),who:{[role]:me,[mateRole]:mate},cur:'a',b:0,by:'',m:{a:CASH,f:CASH},h:{a:[],f:[]},sold:null,vote:{},split:0,win:'',tid:1};clock=Date.now();tell()}
 const go=(ph,t)=>{G.ph=ph;G.left=t;G.tid++};
 function next(){G.n++;G.b=0;G.by='';G.sold=null;if(G.n>=LOTS){go('vote',0);return}
+ /* every mystery box must face a real auction, so bring them forward before either museum can fill up */
+ const later=G.lots.slice(G.n).filter(l=>l.q).length;if(later&&later>=SPOTS-Math.max(G.h.a.length,G.h.f.length)&&!G.lots[G.n].q){const j=G.lots.findIndex((l,i)=>i>G.n&&l.q);[G.lots[G.n],G.lots[j]]=[G.lots[j],G.lots[G.n]]}
  const st=G.n%2?other(G.first):G.first,fu=['a','f'].find(r=>G.h[r].length>=SPOTS);
  if(fu){G.cur=other(fu);G.lots[G.n].q=1;go('box',9);return}
  const br=['a','f'].filter(r=>G.m[r]<1);
